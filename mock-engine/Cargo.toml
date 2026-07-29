@@ -1,0 +1,10 @@
+[package]
+name = "bep-mock-engine"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "A trivial protocol-complete Backgammon Engine Protocol engine for testing hosts"
+
+[dependencies]
+bep-protocol = { path = "../protocol-rs" }
+serde_json = "1"
