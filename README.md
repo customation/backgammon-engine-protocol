@@ -15,6 +15,10 @@ stdin/stdout with LSP-style `Content-Length` framing.
 - **[mock-engine/](mock-engine)** — a trivial protocol-complete engine
   (fixed fake evaluations) for testing hosts without weights or real
   engines.
+- **[janowski-cube/](janowski-cube)** — cubeful equities and cube
+  decisions from five cubeless probabilities (Rust, MIT), for engines
+  whose networks have no cube of their own. Not part of the wire
+  protocol; see its [README](janowski-cube/README.md).
 
 ## Why not UCI-style text lines?
 
@@ -62,8 +66,11 @@ means.
 - Specification text (PROTOCOL.md, this README): CC-BY-4.0
   ([LICENSE-SPEC](LICENSE-SPEC)), © Sven Thorsen (author). A specification is
   held and credited to its author, not the operating entity.
-- All code in this repository (protocol-rs, conformance, mock-engine):
-  MIT ([LICENSE-CODE](LICENSE-CODE)), © Customation AS.
+- All code in this repository (protocol-rs, conformance, mock-engine,
+  janowski-cube): MIT ([LICENSE-CODE](LICENSE-CODE)), © Customation AS.
+- `janowski-cube/data/Kazaross-XG2.xml` is the Kazaross-XG2 match equity
+  table, © 2011 Neil Kazaross, distributed unmodified under the
+  permissive notice at the top of that file.
 
 The GnuBG ID codecs are implemented from the publicly documented
 formats in the GNU Backgammon manual and verified against published

@@ -1,0 +1,16 @@
+[package]
+name = "janowski-cube"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Cubeful backgammon equities and cube decisions from cubeless probabilities: Janowski's model for money play and its match-play generalisation over a match equity table"
+
+# No dependencies, deliberately. This crate is arithmetic over five
+# probabilities and a table; an engine that links it gains cube decisions and
+# nothing else to audit.
+[dependencies]
+
+[dev-dependencies]
+# Tests only: the referee vectors name positions by GnuBG Position ID, and the
+# position classifier is tested on those real boards.
+bep-protocol = { path = "../protocol-rs" }
