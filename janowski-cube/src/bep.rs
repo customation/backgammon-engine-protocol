@@ -25,8 +25,14 @@ use bep_protocol::gnubg_ids::{Board, CubeOwner as IdCubeOwner, MatchContext};
 use crate::efficiency::BOARD_POINTS;
 use crate::{
     classify, cube_decision, Cube, CubeDecision, CubeEfficiency, CubeError, CubeOwner, Game,
-    MatchScore, Probabilities,
+    MatchScore, PositionClass, Probabilities,
 };
+
+/// Fifteen checkers a side; what is not on the board or the bar is borne off.
+const CHECKERS_PER_SIDE: u32 = 15;
+/// A loser with a checker this far back, counted from their own home, or on
+/// the bar, and none borne off, loses a backgammon.
+const BACKGAMMON_FROM_POINT: usize = 18;
 
 /// A decoded board's 24 points, and where it keeps each side's bar.
 const POINTS: usize = 24;
@@ -66,6 +72,36 @@ fn sides(board: &Board) -> ([u8; BOARD_POINTS], [u8; BOARD_POINTS]) {
     (mover, opponent)
 }
 
+/// The outcome of a game that is over, as probabilities for the player on
+/// roll, or `None` while both sides still have checkers in play.
+///
+/// A network has nothing to say about a finished game, so its output is not
+/// consulted for one: the board states the result.
+fn finished(
+    mover: &[u8; BOARD_POINTS],
+    opponent: &[u8; BOARD_POINTS],
+) -> Result<Option<Probabilities>, CubeError> {
+    let in_play = |side: &[u8; BOARD_POINTS]| side.iter().map(|c| *c as u32).sum::<u32>();
+    // (gammon, backgammon) against the side still on the board.
+    let margin = |loser: &[u8; BOARD_POINTS]| {
+        let gammon = in_play(loser) >= CHECKERS_PER_SIDE;
+        let backgammon = gammon && loser[BACKGAMMON_FROM_POINT..].iter().any(|c| *c > 0);
+        (f64::from(u8::from(gammon)), f64::from(u8::from(backgammon)))
+    };
+    match (in_play(mover), in_play(opponent)) {
+        (0, 0) => Err(CubeError::BadBoard { reason: "neither side has a checker in play" }),
+        (0, _) => {
+            let (gammon, backgammon) = margin(opponent);
+            Probabilities::new(1.0, gammon, backgammon, 0.0, 0.0).map(Some)
+        }
+        (_, 0) => {
+            let (gammon, backgammon) = margin(mover);
+            Probabilities::new(0.0, 0.0, 0.0, gammon, backgammon).map(Some)
+        }
+        _ => Ok(None),
+    }
+}
+
 fn cube(context: &MatchContext, on_roll: OnRoll) -> Result<Cube, CubeError> {
     let owner = match (context.cube_owner, on_roll) {
         (IdCubeOwner::Centered, _) => CubeOwner::Centered,
@@ -101,9 +137,17 @@ fn decide_for(
     on_roll: OnRoll,
 ) -> Result<Decided, CubeError> {
     let (mover, opponent) = sides(board);
-    let efficiency = CubeEfficiency::for_class(classify(&mover, &opponent)?);
+    // A finished game is certain, and a certain result is worth the same
+    // whatever the cube efficiency: the dead-cube and live-cube values meet
+    // at the ends of the line. The bear-off's efficiency is reported for it
+    // because that is the class such a board came from.
+    let (probabilities, class) = match finished(&mover, &opponent)? {
+        Some(result) => (result, PositionClass::BearOff),
+        None => (*probabilities, classify(&mover, &opponent)?),
+    };
+    let efficiency = CubeEfficiency::for_class(class);
     let decision = cube_decision(
-        probabilities,
+        &probabilities,
         &cube(context, on_roll)?,
         &game(context, on_roll)?,
         efficiency,

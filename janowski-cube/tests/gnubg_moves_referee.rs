@@ -35,6 +35,38 @@ fn is_in_gnubgs_exact_bear_off(board: &Board) -> bool {
 /// money scale steep.
 const TOLERANCE: f64 = 2e-4;
 
+const GAME_ENDING: &str = include_str!("data/gnubg_0ply_game_ending_moves.tsv");
+
+/// Bearing off the last checker wins a plain game, a gammon or a backgammon,
+/// and what that is worth depends on the cube and the score alone. The
+/// network is not asked, so it is handed nonsense here to prove it.
+#[test]
+fn a_play_that_ends_the_game_is_worth_what_gnubg_says_it_is() {
+    let mut lines = GAME_ENDING.lines().enumerate();
+    let (_, header) = lines.next().expect("the fixture has a header");
+    let columns: Vec<&str> = header.split('\t').collect();
+    let nonsense = Probabilities::new(0.5, 0.25, 0.125, 0.25, 0.125).expect("probabilities");
+    let mut compared = 0usize;
+    for (index, line) in lines {
+        let fields: Vec<&str> = line.split('\t').collect();
+        let field = |name: &str| {
+            fields[columns.iter().position(|c| *c == name).unwrap_or_else(|| panic!("no column {name}"))]
+        };
+        let board = decode_position_id(field("result_position_id")).expect("a position id");
+        let context = decode_match_id(field("match_id")).expect("a match id");
+        let ours = equity_after_move(&nonsense, &board, &context)
+            .unwrap_or_else(|e| panic!("line {}: {e}", index + 1));
+        let theirs: f64 = field("equity").parse().expect("an equity");
+        assert!(
+            (ours - theirs).abs() <= TOLERANCE,
+            "line {}: {} under {} is worth {ours} here and {theirs} in gnubg",
+            index + 1, field("position_id"), field("match_id")
+        );
+        compared += 1;
+    }
+    assert!(compared >= 240, "only {compared} plays were compared");
+}
+
 #[test]
 fn a_play_is_worth_what_gnubg_says_it_is() {
     let mut lines = FIXTURE.lines().enumerate();
