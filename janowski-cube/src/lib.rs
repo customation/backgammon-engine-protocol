@@ -28,6 +28,8 @@
 //!
 //! Everything is seen from the player on roll.
 
+#[cfg(feature = "bep")]
+pub mod bep;
 pub mod efficiency;
 mod kazaross_xg2;
 mod match_play;

@@ -76,6 +76,16 @@ where they are written: under the Jacoby rule a centred cube is worth at
 most a plain win, and at 2-away 2-away with a centred cube not doubling is
 valued as a dead cube.
 
+## For BEP engines
+
+With the `bep` feature the crate also fills the Backgammon Engine
+Protocol's payloads from a decoded position id, a decoded match id and the
+network's probabilities: `bep::position_evaluation`, `bep::cube_evaluation`
+and `bep::equity_after_move`, the last of which is what a play is worth
+when the opponent is left on roll with the cube as it was.
+`tests/gnubg_moves_referee.rs` checks that one against 2,770 plays gnubg
+ranked at 0-ply.
+
 ## Provenance
 
 Written from Janowski's paper and the "Cubeful equities" chapter of the

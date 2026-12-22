@@ -198,3 +198,61 @@ pub(crate) fn decision(
         match_winning_chances: Some(chances),
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use crate::{
+        cube_decision, Cube, CubeAction, CubeEfficiency, CubeError, CubeOwner, Game, MatchScore,
+        Probabilities,
+    };
+
+    fn decide(away: (u32, u32), crawford: bool, cube: Cube) -> Result<crate::CubeDecision, CubeError> {
+        let probabilities = Probabilities::new(0.6, 0.15, 0.01, 0.1, 0.005).expect("probabilities");
+        let score = MatchScore::new(away.0, away.1, crawford).expect("a score");
+        let efficiency = CubeEfficiency::new(0.76).expect("an efficiency");
+        cube_decision(&probabilities, &cube, &Game::Match(score), efficiency)
+    }
+
+    #[test]
+    fn the_crawford_game_has_a_dead_cube() {
+        let decision = decide((1, 4), true, Cube::centered()).expect("a decision");
+        assert_eq!(decision.action, CubeAction::DeadCube);
+        assert!((decision.no_double - decision.cubeless).abs() < 1e-12);
+    }
+
+    #[test]
+    fn a_turned_cube_in_the_crawford_game_is_refused() {
+        let cube = Cube::new(2, CubeOwner::Mover).expect("a cube");
+        assert!(matches!(decide((1, 4), true, cube), Err(CubeError::TurnedCubeInCrawfordGame { .. })));
+    }
+
+    #[test]
+    fn a_cube_that_already_wins_the_match_is_dead() {
+        let cube = Cube::new(4, CubeOwner::Mover).expect("a cube");
+        let decision = decide((3, 7), false, cube).expect("a decision");
+        assert_eq!(decision.action, CubeAction::DeadCube);
+    }
+
+    #[test]
+    fn the_opponents_cube_cannot_be_turned() {
+        let cube = Cube::new(2, CubeOwner::Opponent).expect("a cube");
+        let decision = decide((7, 7), false, cube).expect("a decision");
+        assert_eq!(decision.action, CubeAction::NotAvailable);
+    }
+
+    #[test]
+    fn passing_a_double_is_minus_one_on_the_money_scale() {
+        let decision = decide((7, 5), false, Cube::centered()).expect("a decision");
+        assert!((decision.double_pass - 1.0).abs() < 1e-12);
+        let chances = decision.match_winning_chances.expect("match play reports chances");
+        assert!(chances.no_double > 0.0 && chances.no_double < 1.0);
+    }
+
+    #[test]
+    fn the_trailer_doubles_at_once_after_the_crawford_game() {
+        // Needing more than one point against a leader one away, the trailer
+        // has nothing to lose by doubling.
+        let decision = decide((3, 1), false, Cube::centered()).expect("a decision");
+        assert!(decision.action.is_double(), "{:?}", decision.action);
+    }
+}

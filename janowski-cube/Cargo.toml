@@ -5,12 +5,20 @@ edition = "2021"
 license = "MIT"
 description = "Cubeful backgammon equities and cube decisions from cubeless probabilities: Janowski's model for money play and its match-play generalisation over a match equity table"
 
-# No dependencies, deliberately. This crate is arithmetic over five
-# probabilities and a table; an engine that links it gains cube decisions and
-# nothing else to audit.
+# No dependencies by default, deliberately: the crate is arithmetic over five
+# probabilities and a table, and an engine that links it gains cube decisions
+# and nothing else to audit. The `bep` feature adds the module that speaks the
+# Backgammon Engine Protocol's types, for engines that are BEP daemons.
+[features]
+bep = ["dep:bep-protocol"]
+
 [dependencies]
+bep-protocol = { path = "../protocol-rs", optional = true }
 
 [dev-dependencies]
-# Tests only: the referee vectors name positions by GnuBG Position ID, and the
-# position classifier is tested on those real boards.
+# The referee vectors name positions by GnuBG Position ID.
 bep-protocol = { path = "../protocol-rs" }
+
+[[test]]
+name = "gnubg_moves_referee"
+required-features = ["bep"]
