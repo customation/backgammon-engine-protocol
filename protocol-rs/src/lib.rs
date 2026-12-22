@@ -7,3 +7,4 @@ pub mod contract;
 pub mod framing;
 pub mod gnubg_ids;
 pub mod jsonrpc;
+pub mod notation;
