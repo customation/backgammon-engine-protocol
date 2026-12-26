@@ -72,6 +72,7 @@ Request: `{"method": "describe"}` →
 ```
 
 - `kind` uses the shared taxonomy: `ply` | `roller` | `roller_plus` |
+  `roller_plus_plus` |
   `rollout`. Level `id`s are engine-chosen and opaque to hosts.
 - `rollout` on a level carries its (default) rollout parameters; on a
   `configurable` level, `levelOptions` overrides them per request.

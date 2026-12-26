@@ -115,6 +115,7 @@ pub mod kinds {
     pub const PLY: &str = "ply";
     pub const ROLLER: &str = "roller";
     pub const ROLLER_PLUS: &str = "roller_plus";
+    pub const ROLLER_PLUS_PLUS: &str = "roller_plus_plus";
     pub const ROLLOUT: &str = "rollout";
 }
 
@@ -193,7 +194,7 @@ pub struct Conventions {
 #[serde(rename_all = "camelCase")]
 pub struct Level {
     pub id: String,
-    /// "ply" | "roller" | "roller_plus" | "rollout"
+    /// "ply" | "roller" | "roller_plus" | "roller_plus_plus" | "rollout"
     pub kind: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub display_name: Option<String>,

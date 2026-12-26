@@ -25,7 +25,7 @@ import threading
 
 START_POSITION_ID = "4HPwATDgc/ABMA"
 MONEY_MATCH_ID = "cAgAAAAAAAAA"
-KINDS = {"ply", "roller", "roller_plus", "rollout"}
+KINDS = {"ply", "roller", "roller_plus", "roller_plus_plus", "rollout"}
 ALL_METHODS = ["evaluatePosition", "evaluateCube", "evaluateMoves", "analyzeMove"]
 
 PROB_FIELDS = ["WinProb", "WinGammon", "WinBackgammon", "LoseGammon", "LoseBackgammon"]
