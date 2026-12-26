@@ -101,6 +101,10 @@ trials override).
 | `evaluateMoves` | `die1`, `die2` | the MovesEvaluated data fields (ranked `alternatives`) |
 | `analyzeMove` | `die1`, `die2`, `move` | the MoveAnalyzed data fields (`played`, `best`) |
 
+`evaluateMoves` MAY carry `move`, the play that was made. An engine that
+lists only some of the legal plays then lists that one too, looked at as
+closely as it looks at a play that was made; other engines ignore it.
+
 Payload field names and semantics are exactly the contract's event
 data sections (PascalCase keys, MoveHint rows, clamps, rank/error
 conventions) — normative via the shared fixtures. Transport/identity
